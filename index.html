@@ -93,10 +93,13 @@ footer { font:13px Menlo,monospace; padding:16px 0; color:#5d594f }
 #journal { margin-inline:var(--edge); padding:12px 0 44px }
 #journal article { border-top:2px solid; padding:24px 0; border-bottom:1px dashed #bdb9a9 }
 #journal p { line-height:1.65; color:#5d594f; margin-bottom:20px }
-.photos { display:grid; gap:10px; grid-template-columns:16fr 9fr 9fr }
-.photos + .photos { margin-top:10px; grid-template-columns:9fr 9fr 16fr }
-.photos a { min-width:0; cursor:zoom-in; overflow:hidden }
-.photos img { width:100%; height:auto; display:block }
+.journal-title { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px }
+.journal-title h3 { margin:0 }
+#motion { color:var(--ink); font-weight:600; font-size:13px; white-space:nowrap; font-family:inherit }
+.photos { display:flex; flex-wrap:nowrap; gap:clamp(6px,1vw,12px); overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin; scrollbar-color:#08295755 transparent; user-select:none }
+.photos a { flex:none; cursor:zoom-in; outline-offset:-4px }
+.photos img { height:clamp(180px,min(62vw,42vh),360px); width:auto; display:block }
+.photos.dragging a { cursor:grabbing }
 .photos a:hover img { filter:brightness(1.08) }
 #viewer { background:transparent; border:0; padding:0; color:white; max-width:96vw; max-height:98dvh }
 #viewer::backdrop { background:#030c19f2 }
@@ -105,9 +108,6 @@ body:has(#viewer[open]) { overflow:hidden }
 #viewer div { display:flex; align-items:center; justify-content:center; gap:12px; padding-top:6px; font:14px Menlo,monospace }
 #viewer button { color:inherit; font-size:24px }
 @media(max-width:760px) {
- .photos,.photos + .photos { grid-template-columns:1fr 1fr; gap:6px }
- .photos + .photos { margin-top:6px }
- .photos:first-of-type a:first-child,.photos:last-of-type a:last-child { grid-column:1/-1 }
  #journal { padding-bottom:24px }
 }
 @media(max-width:440px) {
@@ -278,17 +278,20 @@ body:has(#viewer[open]) { overflow:hidden }
  <section id="journal">
   <h2><span lang="zh-CN">生活手记</span><span lang="en">Journal</span></h2>
   <article id="bike">
-   <h3><span lang="zh-CN">骑着自己装的车逛北京</span><span lang="en">Around Beijing on a bike I built</span></h3>
-   <p><span lang="zh-CN">这辆车是我自己组装、自己涂装的。车架漆成了墨绿色，一边写着 SWA-0754，另一边是 TEO-1999。</span><span lang="en">I put this bike together and painted the frame dark green. It reads SWA-0754 on one side and TEO-1999 on the other.</span></p>
-   <div class="photos">
+   <div class="journal-title">
+    <h3><span lang="zh-CN">从毛坯车架开始，手搓一辆钢架城市通勤车</span><span lang="en">Building a city commuter from a bare steel frame</span></h3>
+    <button id="motion" aria-controls="bike-photos" hidden></button>
+   </div>
+   <p><span lang="zh-CN">新手零基础从零开始，给车架涂装上色并装车，在枯燥乏味的生活中发挥一点点🤏创造力。</span><span lang="en">My first bike build. I painted the frame and put the whole thing together from scratch, just to squeeze a little 🤏 creativity into the daily grind.</span></p>
+   <div class="photos" id="bike-photos">
+     <a href="journal/bike/3944.webp"><img loading="lazy" width="1260" height="1680" src="journal/bike/3944.webp" alt="傍晚的故宫角楼和自行车" data-en="By the Forbidden City moat at dusk"></a>
      <a href="journal/bike/3940.webp"><img loading="lazy" width="1680" height="1260" src="journal/bike/3940.webp" alt="柳树下的墨绿色自行车" data-en="The green bike beneath a willow"></a>
      <a href="journal/bike/3963.webp"><img loading="lazy" width="1260" height="1680" src="journal/bike/3963.webp" alt="黄色线管和 SWA-0754 字样" data-en="Yellow cables and the SWA-0754 lettering"></a>
-     <a href="journal/bike/3944.webp"><img loading="lazy" width="1260" height="1680" src="journal/bike/3944.webp" alt="傍晚的故宫角楼和自行车" data-en="By the Forbidden City moat at dusk"></a>
-   </div>
-   <div class="photos">
      <a href="journal/bike/3970.webp"><img loading="lazy" width="1260" height="1680" src="journal/bike/3970.webp" alt="车架另一侧的 TEO-1999 字样" data-en="TEO-1999 on the other side of the frame"></a>
      <a href="journal/bike/3703.webp"><img loading="lazy" width="1260" height="1680" src="journal/bike/3703.webp" alt="贴着春联的院门前" data-en="Parked by a gate with Spring Festival couplets"></a>
      <a href="journal/bike/3633.webp"><img loading="lazy" width="1680" height="1260" src="journal/bike/3633.webp" alt="夜色中的天桥" data-en="On a footbridge at night"></a>
+     <a href="journal/bike/3305.webp"><img loading="lazy" width="1260" height="1680" src="journal/bike/3305.webp" alt="树荫下的车架，SWA-0754 一侧" data-en="The SWA-0754 side of the frame on the work stand"></a>
+     <a href="journal/bike/3306.webp"><img loading="lazy" width="1260" height="1680" src="journal/bike/3306.webp" alt="装车前的车架和前叉，TEO-1999 一侧" data-en="The TEO-1999 side of the frame and fork before assembly"></a>
    </div>
   </article>
  </section>
@@ -304,6 +307,79 @@ const viewer = document.querySelector('#viewer');
 const large = viewer.querySelector('img');
 const [prev, next, closePhoto] = viewer.querySelectorAll('button');
 const pictures = [...document.querySelectorAll('.photos img')];
+const strip = document.querySelector('#bike-photos');
+const motion = document.querySelector('#motion');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let playing = !reduced.matches;
+let direction = 1, remainder = 0, lastTime = 0, resumeAt = 0;
+let visible = false, hovering = false, pointer = null;
+
+function updateMotion() {
+  const en = document.documentElement.lang === 'en';
+  motion.textContent = playing ? (en ? 'Pause' : '暂停') : (en ? 'Play' : '播放');
+}
+motion.hidden = false;
+motion.onclick = () => { playing = !playing; updateMotion(); };
+reduced.onchange = () => { playing = !reduced.matches; updateMotion(); };
+updateMotion();
+
+function deferScroll() { resumeAt = performance.now() + 2500; }
+strip.addEventListener('wheel', deferScroll, { passive:true });
+strip.onpointerenter = e => { hovering = e.pointerType === 'mouse'; };
+strip.onpointerleave = () => { hovering = false; };
+strip.ondragstart = e => e.preventDefault();
+strip.onpointerdown = e => {
+  if (!e.isPrimary || e.button !== 0) return;
+  pointer = { id:e.pointerId, x:e.clientX, start:strip.scrollLeft };
+};
+strip.onpointermove = e => {
+  if (e.pointerType !== 'mouse' || e.pointerId !== pointer?.id) return;
+  const dx = e.clientX - pointer.x;
+  if (Math.abs(dx) < 5 && !strip.hasPointerCapture(e.pointerId)) return;
+  strip.setPointerCapture(e.pointerId);
+  strip.classList.add('dragging');
+  strip.scrollLeft = pointer.start - dx;
+};
+function release(e) {
+  if (pointer?.id !== e.pointerId) return;
+  pointer = null;
+  strip.classList.remove('dragging');
+  deferScroll();
+}
+window.addEventListener('pointerup', release);
+window.addEventListener('pointercancel', release);
+strip.addEventListener('keydown', deferScroll);
+viewer.addEventListener('close', deferScroll);
+
+// Carry fractional pixels forward on browsers that round scrollLeft.
+function advance(now) {
+  if (!visible) return;
+  requestAnimationFrame(advance);
+  const elapsed = Math.min(50, now - lastTime);
+  lastTime = now;
+  if (!playing || hovering || pointer || viewer.open || now < resumeAt ||
+      strip.matches(':has(:focus-visible)')) return;
+  const end = strip.scrollWidth - strip.clientWidth;
+  if (end <= 0) return;
+  const x = strip.scrollLeft;
+  if (x >= end - 0.5) direction = -1;
+  if (x <= 0.5) direction = 1;
+  remainder += direction * elapsed * 0.032;
+  const step = Math.trunc(remainder);
+  if (step) {
+    strip.scrollLeft = x + step;
+    remainder -= step;
+  }
+}
+new IntersectionObserver(([entry]) => {
+  if (visible === entry.isIntersecting) return;
+  visible = entry.isIntersecting;
+  if (visible) {
+    lastTime = performance.now();
+    requestAnimationFrame(advance);
+  }
+}).observe(strip);
+
 let current = 0;
 function showPhoto(i) {
   current = (i + pictures.length) % pictures.length;
@@ -331,6 +407,7 @@ viewer.onkeydown = e => {
 toggle.onclick = () => {
   const english = document.documentElement.lang !== 'en';
   document.documentElement.lang = english ? 'en' : 'zh-CN';
+  updateMotion();
   pictures.forEach(img => img.alt = english ? img.dataset.en : img.dataset.zh);
   [viewer, prev, next, closePhoto].forEach((el, i) => el.setAttribute('aria-label',
     (english ? ['Photos','Previous','Next','Close'] : ['照片','上一张','下一张','关闭'])[i]));

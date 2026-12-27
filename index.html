@@ -89,6 +89,32 @@ footer { font:13px Menlo,monospace; padding:16px 0; color:#5d594f }
  h3 { font-size:20px }
 }
 @media(max-width:360px) { nav { gap:9px; font-size:13px } }
+
+#journal { margin-inline:var(--edge); padding:12px 0 44px }
+#journal article { border-top:2px solid; padding:24px 0; border-bottom:1px dashed #bdb9a9 }
+#journal p { line-height:1.65; color:#5d594f; margin-bottom:20px }
+.photos { display:grid; gap:10px; grid-template-columns:16fr 9fr 9fr }
+.photos + .photos { margin-top:10px; grid-template-columns:9fr 9fr 16fr }
+.photos a { min-width:0; cursor:zoom-in; overflow:hidden }
+.photos img { width:100%; height:auto; display:block }
+.photos a:hover img { filter:brightness(1.08) }
+#viewer { background:transparent; border:0; padding:0; color:white; max-width:96vw; max-height:98dvh }
+#viewer::backdrop { background:#030c19f2 }
+body:has(#viewer[open]) { overflow:hidden }
+#viewer img { display:block; max-width:96vw; max-height:calc(96dvh - 60px); margin:auto }
+#viewer div { display:flex; align-items:center; justify-content:center; gap:12px; padding-top:6px; font:14px Menlo,monospace }
+#viewer button { color:inherit; font-size:24px }
+@media(max-width:760px) {
+ .photos,.photos + .photos { grid-template-columns:1fr 1fr; gap:6px }
+ .photos + .photos { margin-top:6px }
+ .photos:first-of-type a:first-child,.photos:last-of-type a:last-child { grid-column:1/-1 }
+ #journal { padding-bottom:24px }
+}
+@media(max-width:440px) {
+ header>div { flex-direction:column; padding:10px 0 12px; margin-inline:var(--edge) }
+ .brand { width:82px }
+ nav { width:100%; justify-content:space-between }
+}
 </style>
 </head>
 <body id="top">
@@ -174,6 +200,7 @@ footer { font:13px Menlo,monospace; padding:16px 0; color:#5d594f }
  <nav aria-label="主导航">
   <a href="#about"><span lang="zh-CN">简介</span><span lang="en">About</span></a>
   <a href="#projects"><span lang="zh-CN">项目</span><span lang="en">Projects</span></a>
+  <a href="#journal"><span lang="zh-CN">手记</span><span lang="en">Journal</span></a>
   <button id="lang" aria-label="Switch to English">EN</button>
  </nav>
  <svg class="hoop" viewBox="0 0 22 38" aria-hidden="true">
@@ -248,13 +275,65 @@ footer { font:13px Menlo,monospace; padding:16px 0; color:#5d594f }
    </li>
   </ol>
  </section>
+ <section id="journal">
+  <h2><span lang="zh-CN">生活手记</span><span lang="en">Journal</span></h2>
+  <article id="bike">
+   <h3><span lang="zh-CN">骑着自己装的车逛北京</span><span lang="en">Around Beijing on a bike I built</span></h3>
+   <p><span lang="zh-CN">这辆车是我自己组装、自己涂装的。车架漆成了墨绿色，一边写着 SWA-0754，另一边是 TEO-1999。</span><span lang="en">I put this bike together and painted the frame dark green. It reads SWA-0754 on one side and TEO-1999 on the other.</span></p>
+   <div class="photos">
+     <a href="journal/bike/3940.webp"><img loading="lazy" width="1680" height="1260" src="journal/bike/3940.webp" alt="柳树下的墨绿色自行车" data-en="The green bike beneath a willow"></a>
+     <a href="journal/bike/3963.webp"><img loading="lazy" width="1260" height="1680" src="journal/bike/3963.webp" alt="黄色线管和 SWA-0754 字样" data-en="Yellow cables and the SWA-0754 lettering"></a>
+     <a href="journal/bike/3944.webp"><img loading="lazy" width="1260" height="1680" src="journal/bike/3944.webp" alt="傍晚的故宫角楼和自行车" data-en="By the Forbidden City moat at dusk"></a>
+   </div>
+   <div class="photos">
+     <a href="journal/bike/3970.webp"><img loading="lazy" width="1260" height="1680" src="journal/bike/3970.webp" alt="车架另一侧的 TEO-1999 字样" data-en="TEO-1999 on the other side of the frame"></a>
+     <a href="journal/bike/3703.webp"><img loading="lazy" width="1260" height="1680" src="journal/bike/3703.webp" alt="贴着春联的院门前" data-en="Parked by a gate with Spring Festival couplets"></a>
+     <a href="journal/bike/3633.webp"><img loading="lazy" width="1680" height="1260" src="journal/bike/3633.webp" alt="夜色中的天桥" data-en="On a footbridge at night"></a>
+   </div>
+  </article>
+ </section>
 </main>
+<dialog id="viewer" aria-label="照片">
+ <img alt="">
+ <div><button aria-label="上一张">←</button><output aria-live="polite"></output><button aria-label="下一张">→</button><button aria-label="关闭" autofocus>×</button></div>
+</dialog>
 <footer><span>TeoHuaisui</span><a href="#top"><span lang="zh-CN">回到顶部 ↑</span><span lang="en">Back to top ↑</span></a></footer>
 <script>
 const toggle = document.querySelector('#lang');
+const viewer = document.querySelector('#viewer');
+const large = viewer.querySelector('img');
+const [prev, next, closePhoto] = viewer.querySelectorAll('button');
+const pictures = [...document.querySelectorAll('.photos img')];
+let current = 0;
+function showPhoto(i) {
+  current = (i + pictures.length) % pictures.length;
+  large.src = pictures[current].src;
+  large.alt = pictures[current].alt;
+  viewer.querySelector('output').value = (current + 1) + ' / ' + pictures.length;
+}
+pictures.forEach((img, i) => {
+  img.dataset.zh = img.alt;
+  img.parentElement.onclick = event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || !viewer.showModal) return;
+    event.preventDefault();
+    showPhoto(i);
+    viewer.showModal();
+  };
+});
+prev.onclick = () => showPhoto(current - 1);
+next.onclick = () => showPhoto(current + 1);
+closePhoto.onclick = () => viewer.close();
+viewer.onclick = e => { if (e.target === viewer) viewer.close(); };
+viewer.onkeydown = e => {
+  if (e.key === 'ArrowLeft') prev.click();
+  if (e.key === 'ArrowRight') next.click();
+};
 toggle.onclick = () => {
   const english = document.documentElement.lang !== 'en';
   document.documentElement.lang = english ? 'en' : 'zh-CN';
+  pictures.forEach(img => img.alt = english ? img.dataset.en : img.dataset.zh);
+  [viewer, prev, next, closePhoto].forEach((el, i) => el.setAttribute('aria-label',
+    (english ? ['Photos','Previous','Next','Close'] : ['照片','上一张','下一张','关闭'])[i]));
   document.title = english ? 'TeoHuaisui · Personal site' : 'TeoHuaisui · 个人主页';
   toggle.textContent = english ? '中文' : 'EN';
   toggle.setAttribute('aria-label', english ? '切换为中文' : 'Switch to English');

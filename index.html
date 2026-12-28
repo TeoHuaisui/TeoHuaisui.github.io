@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>TeoHuaisui · 个人主页</title>
+<title>TeoHuaisui</title>
 <link rel="icon" type="image/png" sizes="64x64" href="./favicon-64.png">
 <link rel="icon" type="image/png" sizes="256x256" href="./favicon.png">
 <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
@@ -553,7 +553,6 @@ toggle.onclick = () => {
   pictures.forEach(img => img.alt = english ? img.dataset.en : img.dataset.zh);
   [viewer, prev, next, closePhoto].forEach((el, i) => el.setAttribute('aria-label',
     (english ? ['Photos','Previous','Next','Close'] : ['照片','上一张','下一张','关闭'])[i]));
-  document.title = english ? 'TeoHuaisui · Personal site' : 'TeoHuaisui · 个人主页';
   toggle.textContent = english ? '中文' : 'EN';
   toggle.setAttribute('aria-label', english ? '切换为中文' : 'Switch to English');
   document.querySelector('nav').setAttribute('aria-label', english ? 'Main navigation' : '主导航');

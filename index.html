@@ -223,6 +223,30 @@ header #lang { z-index:3 }
  .brand-pin .brand { transition:width .16s,top .16s }
  .brand-pin::before { transition:opacity .12s }
 }
+/* Touch scrolling drives the mark directly. Keep the SVG layout size constant. */
+.brand-pin.tracking .brand {
+ transform-origin:left center;
+ transform:translateY(-50%) translateY(var(--shift,0px)) scale(var(--scale,1));
+ will-change:transform; transition:none;
+}
+.brand-pin.tracking::before {
+ opacity:var(--fade,0); transition:none; box-shadow:0 2px 5px #00102d44;
+}
+@keyframes shrink-mark {
+ from { transform:translateY(-50%) translateY(0px) scale(1) }
+ to { transform:translateY(-50%) translateY(var(--end-shift)) scale(var(--end-scale)) }
+}
+@keyframes reveal-knit { from { opacity:0 } to { opacity:1 } }
+.brand-pin.timeline .brand {
+ animation:shrink-mark linear both;
+ animation-timeline:scroll(nearest block);
+ animation-range:0px 48px;
+}
+.brand-pin.timeline::before {
+ animation:reveal-knit linear both;
+ animation-timeline:scroll(nearest block);
+ animation-range:0px 18px;
+}
 </style>
 </head>
 <body>
@@ -424,15 +448,51 @@ if (CSS.supports('-webkit-touch-callout', 'none')) {
 }
 const pin = document.querySelector('.brand-pin');
 const page = document.querySelector('.viewport');
+const mark = pin.querySelector('.brand');
+const touchMotion = matchMedia('(max-width:760px), (pointer:coarse)');
+const reducedMotion = matchMedia('(prefers-reduced-motion:reduce)');
+const hasTimeline = CSS.supports('animation-timeline:scroll(nearest block)') &&
+  CSS.supports('animation-range:0px 48px');
+let tracking, endScale, endShift, lastOffset;
 function updatePin() {
-  const offset = window.scrollY + page.scrollTop;
-  pin.classList.toggle('pinned', offset > 6);
+  const offset = Math.max(0, window.scrollY + page.scrollTop);
   document.documentElement.classList.toggle('past-header', offset > 160);
+  if (!tracking) {
+    pin.classList.toggle('pinned', offset > 6);
+    return;
+  }
+  if (hasTimeline) return;
+  // Older browsers use the same scroll distances without layout reads per frame.
+  const distance = Math.min(offset, 48);
+  if (distance === lastOffset) return;
+  lastOffset = distance;
+  const progress = distance / 48;
+  mark.style.setProperty('--shift', endShift * progress + 'px');
+  mark.style.setProperty('--scale', 1 + (endScale - 1) * progress);
+  pin.style.setProperty('--fade', Math.min(1, distance / 18));
+}
+function configurePin() {
+  tracking = touchMotion.matches && !reducedMotion.matches;
+  pin.classList.toggle('tracking', tracking);
+  pin.classList.toggle('timeline', tracking && hasTimeline);
+  if (tracking) {
+    pin.classList.remove('pinned');
+    const style = getComputedStyle(mark);
+    endScale = 74 / parseFloat(style.width);
+    endShift = parseFloat(style.getPropertyValue('--pin-height')) / 2 - parseFloat(style.top);
+    mark.style.setProperty('--end-scale', endScale);
+    mark.style.setProperty('--end-shift', endShift + 'px');
+  }
+  lastOffset = undefined;
+  updatePin();
 }
 window.addEventListener('scroll', updatePin, { passive:true });
 page.addEventListener('scroll', updatePin, { passive:true });
-window.addEventListener('pageshow', updatePin);
-updatePin();
+window.addEventListener('pageshow', configurePin);
+window.addEventListener('resize', configurePin);
+reducedMotion.addEventListener('change', configurePin);
+touchMotion.addEventListener('change', configurePin);
+configurePin();
 const menuLinks = document.querySelectorAll('header nav a');
 function updateNavigation() {
   const active = Array.from(menuLinks).find(link => link.hash === location.hash) || menuLinks[0];

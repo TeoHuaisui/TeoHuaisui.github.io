@@ -94,9 +94,11 @@ header>div,footer { display:flex; align-items:center; justify-content:space-betw
  box-shadow:inset 0 -5px 6px #0004,0 3px 7px #00102d55;
 }
 header { position:relative; z-index:2; color:var(--paper) }
-header:after,.hoop { opacity:var(--trim,1) }
+header:after { opacity:var(--trim,1) }
 header:after { content:""; position:absolute; inset:auto 0 6px; border-bottom:1px dashed #ffffff40 }
-header>div { position:relative; min-height:92px; margin-left:max(var(--edge),39px) }
+header>div { position:relative; min-height:92px }
+header>div,.hoop-pin { margin-left:max(var(--edge),39px) }
+.hoop-pin { position:sticky; top:calc(var(--pin-top,0px) + var(--pin-height)); height:0; flex:none; z-index:3; pointer-events:none }
 .hoop { position:absolute; z-index:1; right:calc(100% + 12px); bottom:-14px; width:19px; pointer-events:none; filter:drop-shadow(1px 2px 1px #0008) }
 @media(max-width:760px) { .hoop { bottom:-11px; width:15px } }
 header :focus-visible { outline-color:var(--gold) }
@@ -191,7 +193,8 @@ body:has(#viewer[open]) { overflow:hidden }
  header nav a[aria-current]::after { content:""; position:absolute; bottom:1px; width:29px; height:3px; background:var(--gold); border-radius:2px }
  #lang { position:relative; isolation:isolate; font:650 14px/1 system-ui,"PingFang SC",sans-serif; color:var(--gold); min-width:50px; margin-left:8px; text-decoration:none }
 @media(max-width:520px) {
- header>div { flex-direction:column; align-items:flex-start; padding:4px 0 14px; margin-inline:max(32px,9vw) }
+ header>div { flex-direction:column; align-items:flex-start; padding:4px 0 14px }
+ header>div,.hoop-pin { margin-inline:max(32px,9vw) }
  #top { --logo-width:clamp(104px,29vw,128px); --logo-row:calc(var(--logo-width) * 133 / 222 + 7px) }
  header nav { width:100%; margin:3px 0 0 }
  #lang { position:absolute; right:0; top:clamp(13px,8.69vw - 18px,20px) }
@@ -358,6 +361,9 @@ header #lang { z-index:3 }
   <a href="#journal"><span lang="zh-CN">手记</span><span lang="en">Journal</span></a>
  </nav>
   <button id="lang" aria-label="Switch to English">EN</button>
+ </div>
+</header>
+<div class="hoop-pin">
  <svg class="hoop" viewBox="0 0 22 38" aria-hidden="true">
   <defs>
    <linearGradient id="chrome" x2="0" y2="1">
@@ -380,8 +386,7 @@ header #lang { z-index:3 }
   <use href="#cuff" fill="url(#chrome)" stroke="#293443" stroke-width=".8"/>
   <use href="#cuff" fill="url(#bevel)"/>
  </svg>
- </div>
-</header>
+</div>
 <main>
  <section id="about">
   <div>
